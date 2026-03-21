@@ -1,0 +1,40 @@
+#! /usr/bin/gnuplot -persist
+set datafile separator ';'
+set key right bottom
+set offsets graph 0, graph 0, graph 0, graph 0
+
+set grid
+
+# set term qt 0
+set terminal png size 800,600
+set output "plot1.png"
+set title "lnI(U)"
+set xlabel "Ueb"
+set ylabel "lnI_k" 
+
+f1(x) = b1 + a1 * x
+fit f1(x) 'lab_table_1_1.csv' using 2:5 via a1, b1
+f2(x) = b2 + a2 * x
+fit f2(x) 'lab_table_2_1.csv' using 2:5 via a2, b2
+
+plot "lab_table_1_1.csv" using 2:5 with points pt 7 title "Experiment 1", "lab_table_2_1.csv" using 2:5 with points pt 7 title "Experiment 2", \
+    f1(x) with lines title "Tread line 1", f2(x) with lines title "Tread line 2"
+
+# set term qt 1
+set terminal png size 800,600
+set output "plot2.png"
+set title "I(U)"
+set xlabel "Ueb"
+set ylabel "I_k" 
+
+e1(x) = eb1 * exp(ea1 * x)
+ea1 = a1
+eb1 = exp(b1)
+fit e1(x) 'lab_table_1_1.csv' using 2:4 via ea1, eb1
+e2(x) = eb2 * exp(ea2 * x)
+ea2 = a2
+eb2 = exp(b2)
+fit e2(x) 'lab_table_2_1.csv' using 2:4 via ea2, eb2
+plot "lab_table_1_1.csv" using 2:4 with points pt 7 title "Experiment 1", "lab_table_2_1.csv" using 2:4 with points pt 7 title "Experiment 2", \
+    e1(x) with lines title "Tread line 1", e2(x) with lines title "Tread line 2"
+
